@@ -3,8 +3,8 @@ import httpx
 from dotenv import load_dotenv
 from json import dump, load
 from pathlib import Path
-from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QMainWindow, QVBoxLayout, QWidget, QPushButton, QScrollArea, QLabel
+from PySide6.QtCore import QSize
+from PySide6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QHBoxLayout, QWidget, QPushButton, QComboBox, QScrollArea, QLabel
 
 CACHE_FILE = Path(__file__).resolve().parent/"cache.json"
 cache = {}
@@ -13,6 +13,61 @@ try:
         cache = load(f)
 except FileNotFoundError:
     print("No cached file. Making one now.")
+
+COUNTRIES = {
+    "Argentina": "ar",
+    "Australia": "au",
+    "Austria": "at",
+    "Belgium": "be",
+    "Brazil": "br",
+    "Bulgaria": "bg",
+    "Canada": "ca",
+    "China": "cn",
+    "Colombia": "co",
+    "Czech Republic": "cz",
+    "Egypt": "eg",
+    "France": "fr",
+    "Germany": "de",
+    "Greece": "gr",
+    "Hong Kong": "hk",
+    "Hungary": "hu",
+    "India": "in",
+    "Indonesia": "id",
+    "Ireland": "ie",
+    "Israel": "il",
+    "Italy": "it",
+    "Japan": "jp",
+    "Latvia": "lv",
+    "Lithuania": "lt",
+    "Malaysia": "my",
+    "Mexico": "mx",
+    "Morocco": "ma",
+    "Netherlands": "nl",
+    "New Zealand": "nz",
+    "Nigeria": "ng",
+    "Norway": "no",
+    "Philippines": "ph",
+    "Poland": "pl",
+    "Portugal": "pt",
+    "Romania": "ro",
+    "Saudi Arabia": "sa",
+    "Serbia": "rs",
+    "Singapore": "sg",
+    "Slovakia": "sk",
+    "Slovenia": "si",
+    "South Africa": "za",
+    "South Korea": "kr",
+    "Sweden": "se",
+    "Switzerland": "ch",
+    "Taiwan": "tw",
+    "Thailand": "th",
+    "Turkey": "tr",
+    "United Arab Emirates": "ae",
+    "Ukraine": "ua",
+    "United Kingdom": "gb",
+    "United States": "us",
+    "Venezuela": "ve",
+}
 
 class NewsEntry(QWidget):
     def __init__(self, author: str | None = None, title: str | None = None, description: str | None = None, link: str | None = None):
@@ -23,7 +78,8 @@ class NewsEntry(QWidget):
         self.author = QLabel(f"Author: {author}" or "No Author")
         self.title = QLabel(f"Title: {title}" or "No Title")
         self.description = QLabel(f"Description: {description}" or "No Description")
-        self.link = QLabel(f"Link: {link}" or "No Link")
+        self.link = QLabel(f'Link: <a href="{link}">{link}</a>' or "No Link")
+        self.link.setOpenExternalLinks(True)
 
         layout.addWidget(self.author)
         layout.addWidget(self.title)
@@ -51,8 +107,12 @@ class MainWindow(QMainWindow):
         bottomPanel.setLayout(bottomLayout)
         centralLayout.addWidget(bottomPanel)
 
+        self.countrySelection = QComboBox()
+        self.countrySelection.addItems(list(COUNTRIES.keys()))
+        self.countrySelection.setCurrentIndex(50)
         self.button = QPushButton("Load sources")
         self.button.clicked.connect(self.clicked)
+        topLayout.addWidget(self.countrySelection)
         topLayout.addWidget(self.button)
 
         scrollArea = QScrollArea()
@@ -65,20 +125,27 @@ class MainWindow(QMainWindow):
 
         # this as the method name implies, sets the window to be a fixed size meaning you cannot resize it
         # QSize is used that accepts a width and height in this case it's in pixels
-        self.setFixedSize(QSize(400, 300))
+        self.setBaseSize(QSize(400, 300))
 
         self.setCentralWidget(centralPanel)
 
     def clicked(self):
-        data = fetch()
+        data = fetch(country=COUNTRIES[self.countrySelection.currentText()])
+        self.clearNews()
         for i in range(len(data)):
             self.newsItems.addWidget(NewsEntry(data[i]["author"], data[i]["title"], data[i]["description"], data[i]["url"]))
 
-def fetch(url: str = "https://api.apilayer.net/mediastack/v1/news"):
+    def clearNews(self):
+        while self.newsItems.count() > 0:
+            cur = self.newsItems.takeAt(0)
+            if cur.widget() != None:
+                cur.widget().deleteLater()
+
+def fetch(url: str = "https://api.apilayer.net/mediastack/v1/news", country: str = "us"):
     global cache
     params = {
             "access_key": os.getenv("API_KEY"),
-            "countries": "us",
+            "countries": country,
             "limit": "100",
             "offset": "0",
             }

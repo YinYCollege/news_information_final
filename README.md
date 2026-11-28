@@ -2,7 +2,7 @@
 Shows the user some news articles including its title, description, and link if the user wishes to pursue more.
 # News Information
 
-Displays a couple news articles to the user.
+Displays a hundred news articles from a certain country to the user.
 
 ## The Problem
 
@@ -17,16 +17,16 @@ The can input some filters which goes through the program and the program search
 ## Tech Stack
 
 - **Language:** Python
-- **Libraries:** JSON, Requests, PySide6
+- **Libraries:** os, dotenv, pathlib, json, httpx, PySide6
 - **External tools:** Mediastack API via APILayer
 
 ## Setup
 
-Clone this repository to your local machine.
-Go to https://apilayer.com/
-Log in then go to https://app.apilayer.com/api-details/mediastack
-Move the .env.example to .env and then copy the apikey from mediastack into the .env file
-Run the command uv run src/scratch.py
+- Clone this repository to your local machine.
+- Go to https://apilayer.com/
+- Log in then go to https://app.apilayer.com/api-details/mediastack
+- Move the .env.example to .env and then copy the apikey from mediastack into the .env file
+- Run the command uv run src/run.py
 
 ## Usage
 
@@ -34,9 +34,9 @@ Run the command uv run src/scratch.py
 
 ## Roadmap
 
-- [ ] GUI Interface
-- [ ] Supporting filters from the user
+- [x] GUI Interface
+- [x] Supporting filters from the user
 
 ## Author
 
-Yin You, https://github.com/YinYCollege.
+Yin You, https://github.com/YinYCollege
