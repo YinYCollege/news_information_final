@@ -120,7 +120,6 @@ class MainWindow(QMainWindow):
         bottomLayout.addWidget(scrollArea)
         container = QWidget()
         self.newsItems = QVBoxLayout(container)
-        #self.newsItems.addStretch()
         scrollArea.setWidget(container)
 
         # this as the method name implies, sets the window to be a fixed size meaning you cannot resize it
