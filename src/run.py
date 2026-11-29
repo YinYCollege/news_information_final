@@ -1,3 +1,4 @@
+# All the imports required for the project
 import os
 import httpx
 from dotenv import load_dotenv
@@ -6,6 +7,8 @@ from pathlib import Path
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QHBoxLayout, QWidget, QPushButton, QComboBox, QScrollArea, QLabel
 
+# Makes a cache so that when fetching it can write to a cached file and rate limit
+# Between me and you though there's no rate limiting yet so this cache is useless
 CACHE_FILE = Path(__file__).resolve().parent/"cache.json"
 cache = {}
 try:
@@ -14,6 +17,7 @@ try:
 except FileNotFoundError:
     print("No cached file. Making one now.")
 
+# All the supported countries and its code in a dictionary
 COUNTRIES = {
     "Argentina": "ar",
     "Australia": "au",
@@ -69,6 +73,7 @@ COUNTRIES = {
     "Venezuela": "ve",
 }
 
+# A widget that takes the information from the data and added to the scroll area
 class NewsEntry(QWidget):
     def __init__(self, author: str | None = None, title: str | None = None, description: str | None = None, link: str | None = None):
         super().__init__()
@@ -122,24 +127,26 @@ class MainWindow(QMainWindow):
         self.newsItems = QVBoxLayout(container)
         scrollArea.setWidget(container)
 
-        # this as the method name implies, sets the window to be a fixed size meaning you cannot resize it
         # QSize is used that accepts a width and height in this case it's in pixels
         self.setBaseSize(QSize(400, 300))
 
         self.setCentralWidget(centralPanel)
 
+    # Function that is fired everytime the load sources button is clicked
     def clicked(self):
         data = fetch(country=COUNTRIES[self.countrySelection.currentText()])
         self.clearNews()
         for i in range(len(data)):
             self.newsItems.addWidget(NewsEntry(data[i]["author"], data[i]["title"], data[i]["description"], data[i]["url"]))
 
+    # Helper function to clear all the elements in the scroll area before adding the new ones
     def clearNews(self):
         while self.newsItems.count() > 0:
             cur = self.newsItems.takeAt(0)
             if cur.widget() != None:
                 cur.widget().deleteLater()
 
+# Helper function to fetch from mediastack with the right params
 def fetch(url: str = "https://api.apilayer.net/mediastack/v1/news", country: str = "us"):
     global cache
     params = {
@@ -156,6 +163,7 @@ def fetch(url: str = "https://api.apilayer.net/mediastack/v1/news", country: str
     ls = list(cache["data"])
     return ls
 
+# Main function that runs when this script is called
 def main():
     load_dotenv()
 
@@ -165,5 +173,6 @@ def main():
 
     app.exec()
 
+# Good python practice or somthing (something with importing and not running when imported)
 if __name__ == "__main__":
     main()
