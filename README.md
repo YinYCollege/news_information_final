@@ -12,7 +12,7 @@ There's a lot of things going on around the world and sometimes it's hard to kee
 
 The can input some filters which goes through the program and the program searches for news that follow the filters and displays it back to the user.
 
-![System diagram](CS_193_System_Diagram.png)
+![System diagram](images/CS_193_System_Diagram.png)
 
 ## Tech Stack
 
@@ -32,7 +32,8 @@ The can input some filters which goes through the program and the program search
 
 ## Usage
 
-
+![After running the uv command](images/uv_run_ss.png)
+![After pressing the load button](images/after_loading.png)
 
 ## Roadmap
 
